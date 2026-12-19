@@ -348,9 +348,10 @@ const siteImagePageMatchers={
   news:slot=>slot.startsWith("news-resources-card-"),
   gallery:slot=>slot==="gallery-hero-background"||slot.startsWith("gallery-tile-"),
   campus:slot=>slot.startsWith("campus-tile-"),
-  headers:slot=>slot.startsWith("hero-"),
+  headers:slot=>slot.startsWith("hero-")||slot==="contact-hero-background"||slot==="gallery-hero-background"||slot==="elibrary-hero-background",
   general:slot=>slot.startsWith("card-")
 };
+function isPageHeaderSlot(slot){return slot.startsWith("hero-")||slot==="contact-hero-background"||slot==="gallery-hero-background"||slot==="elibrary-hero-background";}
 function siteImagePageForSlot(slot){return Object.keys(siteImagePageMatchers).find(key=>siteImagePageMatchers[key](slot))||"general";}
 function setSiteImagePage(key,label){
   activeSiteImagePage=key;
@@ -368,9 +369,14 @@ function setSiteImagePage(key,label){
 }
 function renderSiteImages(items){
   siteImageRows=items.slice();
-  const visibleItems=activeSiteImagePage==="all"?items:items.filter(item=>siteImagePageForSlot(item.title)===activeSiteImagePage);
+  const visibleItems=activeSiteImagePage==="all"?items:items.filter(item=>activeSiteImagePage==="headers"?isPageHeaderSlot(item.title||""):siteImagePageForSlot(item.title||"")===activeSiteImagePage);
   const root=$("site-images-list");
-  root.innerHTML=visibleItems.length?visibleItems.map(item=>'<article class="item" data-site-image="'+esc(item.id)+'"><div class="item-head">'+(item.image?'<img class="thumb" src="'+esc(imageSrc(item.image))+'" alt="">':'')+'<div class="item-main"><h3>'+esc(item.title)+'</h3><p>Website image placement: '+esc(item.title)+'</p><div class="field"><label>Replace this image</label><input data-replace-site-image type="file" accept="image/jpeg,image/png,image/webp"></div></div></div><div class="actions"><button class="btn" data-save-site-image>Save replacement</button><button class="btn danger" data-delete-site-image>Remove image</button></div></article>').join(""):'<div class="empty">No page images uploaded. Add an image above to populate a placement.</div>';
+  root.innerHTML=visibleItems.length?visibleItems.map(item=>{
+    const media=item.image||item.media_key||item.url||"";
+    const option=Array.from($("site-image-slot").options).find(entry=>entry.value===item.title);
+    const label=option?option.textContent.trim():String(item.title||"Saved website image");
+    return '<article class="item" data-site-image="'+esc(item.id)+'"><div class="item-head">'+(media?'<img class="thumb" src="'+esc(imageSrc(media))+'" alt="'+esc(label)+' preview" style="width:180px;height:112px;object-fit:cover">':'<div class="thumb" style="display:grid;place-items:center;width:180px;height:112px">Preview unavailable</div>')+'<div class="item-main"><h3>'+esc(label)+'</h3><p>Saved placement: '+esc(item.title)+'</p><p class="muted">This is the image currently saved for this page section.</p><div class="field"><label>Replace this image</label><input data-replace-site-image type="file" accept="image/jpeg,image/png,image/webp"></div></div></div><div class="actions"><button class="btn" data-save-site-image>Save replacement</button><button class="btn danger" data-delete-site-image>Remove image</button></div></article>';
+  }).join(""):'<div class="empty">No saved images are assigned to this section yet. Upload an image above to create its placement.</div>';
   root.querySelectorAll("[data-save-site-image]").forEach(button=>button.onclick=async function(){
     const card=button.closest("[data-site-image]"),file=card.querySelector("[data-replace-site-image]").files[0];
     if(!file){alert("Choose a replacement image first.");return;}
