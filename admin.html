@@ -244,18 +244,18 @@ document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListene
         setSiteImagePage(key,label);
       });
       imageMenu.appendChild(link);
-      if(key==="elibrary"||key==="contact"){
+      if(key==="elibrary"||key==="contact"||key==="gallery"){
         const headerLink=document.createElement("button");
         headerLink.type="button";
-        headerLink.textContent=key==="elibrary"?"E-Library page header background":"Contact page header background";
+        headerLink.textContent=key==="elibrary"?"E-Library page header background":key==="contact"?"Contact page header background":"Campus Gallery header background";
         headerLink.dataset.imagePage=key+"-header";
         headerLink.style.paddingLeft="24px";
         headerLink.addEventListener("click",event=>{
           event.preventDefault();event.stopPropagation();imageButton.click();
           imageGroup.classList.add("expanded");imageButton.setAttribute("aria-expanded","true");
           document.querySelectorAll(".nav-submenu button").forEach(item=>item.classList.toggle("active",item===headerLink));
-          setSiteImagePage(key,key==="elibrary"?"E-Library images":"Contact page images");
-          $("site-image-slot").value=key==="elibrary"?"elibrary-hero-background":"contact-hero-background";
+          setSiteImagePage(key,key==="elibrary"?"E-Library images":key==="contact"?"Contact page images":"Campus Gallery images");
+          $("site-image-slot").value=key==="elibrary"?"elibrary-hero-background":key==="contact"?"contact-hero-background":"gallery-hero-background";
         });
         imageMenu.appendChild(headerLink);
       }
@@ -345,7 +345,7 @@ const siteImagePageMatchers={
   contact:slot=>slot==="contact-hero-background",
   alumni:slot=>slot.startsWith("alumni-card-"),
   news:slot=>slot.startsWith("news-resources-card-"),
-  gallery:slot=>slot.startsWith("gallery-tile-"),
+  gallery:slot=>slot==="gallery-hero-background"||slot.startsWith("gallery-tile-"),
   campus:slot=>slot.startsWith("campus-tile-"),
   general:slot=>slot.startsWith("card-")
 };
