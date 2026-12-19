@@ -8,7 +8,24 @@ async function init(){
  try{
   const response=await fetch(API+"/api/public/content?fresh="+Date.now(),{headers:{"Accept":"application/json"},cache:"no-store"});
   if(!response.ok)return;
-  const data=await response.json(), items=data.content||[];
+  const data=await response.json(), items=Array.isArray(data.content)?data.content:[];
+  // Apply managed site images immediately after the API response, before optional
+  // carousel/gallery code can interrupt the rest of CMS initialization.
+  const managedImages=items.filter(x=>x.type==="news"&&x.group_key==="site-images");
+  const imageTargets=[...document.querySelectorAll("[data-image-slot]")];
+  managedImages.forEach(item=>{
+   const value=item.image||item.media_key||"";
+   if(!value)return;
+   const src=imageSrc(value);
+   imageTargets.filter(target=>target.dataset.imageSlot===item.title).forEach(target=>{
+    target.hidden=false;
+    target.src=src;
+    target.alt=item.title.replace(/[-]/g," ");
+    target.addEventListener("error",()=>console.warn("Managed site image failed to load:",item.title,src),{once:true});
+    const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");
+    if(tag)tag.remove();
+   });
+  });
   const slides=items.filter(x=>x.type==="slides"&&(x.group_key||"home")==="home"&&x.image);
   if(slides.length){
    const root=document.querySelector(".carousel-hero");
@@ -27,8 +44,6 @@ async function init(){
     }
    }
   }
-  const managedImages=items.filter(x=>x.type==="news"&&x.group_key==="site-images"&&x.image);
-  managedImages.forEach(item=>{document.querySelectorAll('[data-image-slot="'+CSS.escape(item.title)+'"]').forEach(target=>{target.src=imageSrc(item.image);target.alt=item.title.replace(/[-]/g," ");const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");if(tag)tag.remove();});});
   document.querySelectorAll("[data-image-slot]").forEach(target=>{if(!target.getAttribute("src")){target.hidden=true;const wrapper=target.closest(".card-top,.visual,.tile");if(wrapper)wrapper.hidden=true;}});
   const galleryPage=(location.pathname.split("/").pop()||"index.html").toLowerCase();
   const galleryRoot=document.querySelector(".gallery");
