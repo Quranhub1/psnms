@@ -1,7 +1,7 @@
 (function(){
 const API="https://prosper-shs-api.kaigwaakram123.workers.dev";
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const normalizeImageSlot=value=>String(value||"").trim().toLowerCase().replace(/hero-corses-oered/g,"hero-courses-offered");
+const normalizeImageSlot=value=>String(value||"").trim().toLowerCase().replace(/hero-corses-oered/g,"hero-courses-offered").replace(/hero-camps-gallery/g,"gallery-hero-background");
 const imageSrc=image=>{if(!image)return "";if(/^https?:\/\//i.test(image))return image;if(image.startsWith("/api/media/"))return API+image;const path=image.replace(/^\/+/, "").replace(/^static:/, "");let mediaKey=path;try{mediaKey=decodeURIComponent(path);}catch{}if(mediaKey==="uploads"||mediaKey.startsWith("uploads/"))return API+"/api/media/"+encodeURIComponent(mediaKey);return "https://cdn.jsdelivr.net/gh/Quranhub1/psnms@main/"+path;};
 function installImageFallback(){if(window.__prosperImageFallback)return;window.__prosperImageFallback=true;document.addEventListener("error",event=>{const img=event.target;if(!(img instanceof HTMLImageElement)||img.dataset.fallbackAttempted)return;const src=img.currentSrc||img.src;if(src.includes("cdn.jsdelivr.net/gh/Quranhub1/psnms@main/")){img.dataset.fallbackAttempted="1";img.src=src.replace("https://cdn.jsdelivr.net/gh/Quranhub1/psnms@main/","https://raw.githubusercontent.com/Quranhub1/psnms/main/");}},true);}
 async function init(){
@@ -13,20 +13,38 @@ async function init(){
   // Apply managed site images immediately after the API response, before optional
   // carousel/gallery code can interrupt the rest of CMS initialization.
   const managedImages=items.filter(x=>x.type==="news"&&x.group_key==="site-images");
-  const imageTargets=[...document.querySelectorAll("[data-image-slot]")];
-  managedImages.forEach(item=>{
-   const value=item.image||item.media_key||"";
-   if(!value)return;
-   const src=imageSrc(value);
-   imageTargets.filter(target=>normalizeImageSlot(target.dataset.imageSlot)===normalizeImageSlot(item.title)).forEach(target=>{
-    target.hidden=false;
-    target.src=src;
-    target.alt=item.title.replace(/[-]/g," ");
-    target.addEventListener("error",()=>console.warn("Managed site image failed to load:",item.title,src),{once:true});
-    const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");
-    if(tag)tag.remove();
+  const applyManagedSiteImages=root=>{
+   const imageTargets=[...(root||document).querySelectorAll("[data-image-slot]")];
+   managedImages.forEach(item=>{
+    const value=item.image||item.media_key||"";
+    if(!value)return;
+    const src=imageSrc(value);
+    imageTargets.filter(target=>normalizeImageSlot(target.dataset.imageSlot)===normalizeImageSlot(item.title)).forEach(target=>{
+     if(target.dataset.managedImageSrc===src)return;
+     target.hidden=false;
+     target.src=src;
+     target.alt=String(item.title||"").replace(/[-]/g," ");
+     target.dataset.managedImageSrc=src;
+     target.addEventListener("error",()=>console.warn("Managed site image failed to load:",item.title,src),{once:true});
+     const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");
+     if(tag)tag.remove();
+    });
    });
-  });
+  };
+  applyManagedSiteImages();
+  // Some page templates insert or replace hero markup after the CMS request
+  // starts. Re-apply the published Admin Portal image when a matching slot
+  // enters the document; do not hardcode a page-specific image URL.
+  if(!window.__prosperManagedImageObserver){
+   window.__prosperManagedImageObserver=new MutationObserver(mutations=>{
+    mutations.forEach(mutation=>mutation.addedNodes.forEach(node=>{
+     if(node.nodeType!==1)return;
+     if(node.matches?.("[data-image-slot]"))applyManagedSiteImages(node.parentElement||document);
+     else if(node.querySelector?.("[data-image-slot]"))applyManagedSiteImages(node);
+    }));
+   });
+   window.__prosperManagedImageObserver.observe(document.documentElement,{childList:true,subtree:true});
+  }
   const slides=items.filter(x=>x.type==="slides"&&(x.group_key||"home")==="home"&&x.image);
   if(slides.length){
    const root=document.querySelector(".carousel-hero");
