@@ -80,6 +80,20 @@ async function init(){
    if(gallery.length)galleryRoot.innerHTML=gallery.map(x=>'<div class="tile"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"><span>'+esc(x.title)+' <small>'+esc(x.body)+'</small></span></div>').join("");
   }
   const page=(location.pathname.split("/").pop()||"index.html").toLowerCase();
+  if(page==="staff-directory.html"){
+   const root=document.getElementById("staff-directory-content");
+   if(root){
+    const profiles=items.filter(x=>x.type==="slides"&&x.group_key==="staff"&&x.published!==0&&x.image).sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)).slice(0,4);
+    if(!profiles.length){
+     root.innerHTML='<div class="empty"><h3>Staff profiles are being prepared</h3><p>There is no approved information to display at present. Please check again later or contact the school office.</p></div>';
+    }else{
+     root.innerHTML='<div class="cms-carousel"><div class="cms-carousel-heading"><div><span class="eyebrow">St. Prosper College of Health Sciences</span><h2>Meet our team</h2></div>'+(profiles.length>1?'<div class="cms-carousel-controls"><button type="button" class="staff-directory-prev" aria-label="Previous staff profile">‹</button><button type="button" class="staff-directory-next" aria-label="Next staff profile">›</button></div>':'')+'</div><div class="cms-carousel-track">'+profiles.map(x=>{const parts=(x.body||"").split(" — ");return '<article class="card staff-profile-card"><div class="card-top"><img loading="lazy" decoding="async" src="'+imageSrc(x.image)+'" alt="'+esc(x.title)+'"></div><div class="card-body"><h3>'+esc(x.title)+'</h3>'+(parts[0]?'<span class="eyebrow">'+esc(parts[0])+'</span>':'')+'<p>'+esc(parts.slice(1).join(" — "))+'</p></div></article>';}).join("")+'</div></div>';
+     const track=root.querySelector(".cms-carousel-track");
+     root.querySelector(".staff-directory-prev")?.addEventListener("click",()=>track.scrollBy({left:-Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
+     root.querySelector(".staff-directory-next")?.addEventListener("click",()=>track.scrollBy({left:Math.max(track.clientWidth*.85,260),behavior:"smooth"}));
+    }
+   }
+  }
   const schoolLocation=items.find(x=>x.type==="news"&&x.group_key==="school-location"&&x.published!==0);
   if(schoolLocation&&["contact.html","index.html"].includes(page)&&!document.getElementById("school-location")){
    const address=schoolLocation.title||"",directions=schoolLocation.url||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(address));
