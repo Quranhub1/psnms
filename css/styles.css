@@ -289,3 +289,8 @@
 .admissions-journey .step p{margin:0;color:#65575a;font-size:14px;line-height:1.55}
 @media(max-width:700px){.admissions-journey{gap:12px}.admissions-journey .step{min-height:168px;padding:18px 14px 18px 17px;border-radius:13px}.admissions-journey .journey-icon{width:42px;height:42px;margin-bottom:13px;font-size:19px}.admissions-journey .journey-number{top:17px;right:13px}.admissions-journey .step b{font-size:15px}.admissions-journey .step p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.admissions-journey .step{transition:none}}
+
+
+/* Keep page headers on the institutional red background when a hero image is unavailable. */
+.pagehero.image-unavailable{background-color:#45101a!important;background-image:linear-gradient(110deg,#45101ae8,#7b2636d9)!important}
+.pagehero .pagehero-background[hidden]{display:none!important}
