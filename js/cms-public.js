@@ -1,7 +1,7 @@
 (function(){
 const API="https://prosper-shs-api.kaigwaakram123.workers.dev";
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const imageSrc=image=>{if(!image)return "";if(/^https?:\/\//i.test(image))return image;if(image.startsWith("/api/media/"))return API+image;const path=image.replace(/^\/+/, "").replace(/^static:/, "");if(path==="uploads"||path.startsWith("uploads/"))return API+"/api/media/"+encodeURIComponent(path);return "https://cdn.jsdelivr.net/gh/Quranhub1/psnms@main/"+path;};
+const imageSrc=image=>{if(!image)return "";if(/^https?:\/\//i.test(image))return image;if(image.startsWith("/api/media/"))return API+image;const path=image.replace(/^\/+/, "").replace(/^static:/, "");let mediaKey=path;try{mediaKey=decodeURIComponent(path);}catch{}if(mediaKey==="uploads"||mediaKey.startsWith("uploads/"))return API+"/api/media/"+encodeURIComponent(mediaKey);return "https://cdn.jsdelivr.net/gh/Quranhub1/psnms@main/"+path;};
 function installImageFallback(){if(window.__prosperImageFallback)return;window.__prosperImageFallback=true;document.addEventListener("error",event=>{const img=event.target;if(!(img instanceof HTMLImageElement)||img.dataset.fallbackAttempted)return;const src=img.currentSrc||img.src;if(src.includes("cdn.jsdelivr.net/gh/Quranhub1/psnms@main/")){img.dataset.fallbackAttempted="1";img.src=src.replace("https://cdn.jsdelivr.net/gh/Quranhub1/psnms@main/","https://raw.githubusercontent.com/Quranhub1/psnms/main/");}},true);}
 async function init(){
  installImageFallback();
