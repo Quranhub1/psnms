@@ -229,7 +229,7 @@ document.querySelectorAll("[data-panel]").forEach(button=>button.addEventListene
   const imageMenu=imageGroup&&imageGroup.querySelector(".nav-submenu");
   if(imageButton&&imageMenu){
     const pages=[
-      ["home","Homepage images"],["about","About page images"],["governance","Governance images"],
+      ["home","Homepage images"],["about","About page images"],["programs","Courses Offered header background"],["governance","Governance images"],
       ["offices","Administrative offices images"],["cocurricular","Co-curricular images"],
       ["elibrary","E-Library images"],["contact","Contact page images"],["alumni","Alumni images"],["news","News resource images"],
       ["gallery","Gallery images"],["campus","Campus images"],["headers","Page header backgrounds"],["general","General content images"]
@@ -338,6 +338,7 @@ let activeSiteImagePage="all";
 const siteImagePageMatchers={
   home:slot=>slot==="feature-home"||slot==="feature-student-guild"||slot.startsWith("home-programs-card-")||slot.startsWith("home-resources-card-"),
   about:slot=>slot==="feature-about"||slot.startsWith("about-card-"),
+  programs:slot=>slot==="hero-courses-offered",
   governance:slot=>slot.startsWith("governance-card-"),
   offices:slot=>slot.startsWith("offices-card-"),
   cocurricular:slot=>slot.startsWith("cocurricular-card-"),
