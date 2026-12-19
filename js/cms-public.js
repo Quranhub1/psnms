@@ -6,7 +6,7 @@ function installImageFallback(){if(window.__prosperImageFallback)return;window._
 async function init(){
  installImageFallback();
  try{
-  const response=await fetch(API+"/api/public/content",{headers:{"Accept":"application/json"}});
+  const response=await fetch(API+"/api/public/content?fresh="+Date.now(),{headers:{"Accept":"application/json"},cache:"no-store"});
   if(!response.ok)return;
   const data=await response.json(), items=data.content||[];
   const slides=items.filter(x=>x.type==="slides"&&(x.group_key||"home")==="home"&&x.image);
