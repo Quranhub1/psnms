@@ -21,6 +21,7 @@ async function init(){
     const src=imageSrc(value);
     imageTargets.filter(target=>normalizeImageSlot(target.dataset.imageSlot)===normalizeImageSlot(item.title)).forEach(target=>{
      if(target.dataset.managedImageSrc===src)return;
+     target.addEventListener("load",()=>{target.hidden=false;target.dataset.managedImageLoaded="1";},{once:true});
      target.hidden=false;
      target.src=src;
      target.alt=String(item.title||"").replace(/[-]/g," ");
