@@ -12,7 +12,7 @@ async function init(){
   const data=await response.json(), items=Array.isArray(data.content)?data.content:[];
   // Apply managed site images immediately after the API response, before optional
   // carousel/gallery code can interrupt the rest of CMS initialization.
-  const managedImages=items.filter(x=>x.type==="news"&&x.group_key==="site-images");
+  const managedImages=items.filter(x=>x&&x.type==="news"&&String(x.title||"").trim()&&(x.image||x.media_key));
   const applyManagedSiteImages=root=>{
    const imageTargets=[...(root||document).querySelectorAll("[data-image-slot]")];
    managedImages.forEach(item=>{
