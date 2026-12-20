@@ -14,19 +14,29 @@ async function init(){
   // carousel/gallery code can interrupt the rest of CMS initialization.
   const managedImages=items.filter(x=>x&&x.type==="news"&&String(x.title||"").trim()&&(x.image||x.media_key));
   const applyManagedSiteImages=root=>{
-   const imageTargets=[...(root||document).querySelectorAll("[data-image-slot]")];
+   const scope=root||document;
+   const imageTargets=[...(scope.matches&&scope.matches("[data-image-slot]")?[scope]:[]),...scope.querySelectorAll("[data-image-slot]")];
    managedImages.forEach(item=>{
     const value=item.image||item.media_key||"";
     if(!value)return;
     const src=imageSrc(value);
     imageTargets.filter(target=>normalizeImageSlot(target.dataset.imageSlot)===normalizeImageSlot(item.title)).forEach(target=>{
-     if(target.dataset.managedImageSrc===src)return;
-     target.addEventListener("load",()=>{target.hidden=false;target.dataset.managedImageLoaded="1";},{once:true});
+     if(target.dataset.managedImageSrc===src&&target.dataset.managedImageLoaded==="1")return;
+     const hero=target.closest(".pagehero");
      target.hidden=false;
-     target.src=src;
+     target.removeAttribute("hidden");
+     target.style.display="block";
      target.alt=String(item.title||"").replace(/[-]/g," ");
      target.dataset.managedImageSrc=src;
-     target.addEventListener("error",()=>console.warn("Managed site image failed to load:",item.title,src),{once:true});
+     target.onload=()=>{target.hidden=false;target.style.display="block";target.dataset.managedImageLoaded="1";};
+     target.onerror=()=>{target.dataset.managedImageLoaded="0";console.error("Managed hero image could not load:",item.title,src);};
+     if(hero){
+      hero.style.backgroundColor="#45101a";
+      hero.style.backgroundImage='linear-gradient(90deg,rgba(8,28,44,.68),rgba(8,28,44,.34)),url("'+src.replace(/"/g,"%22")+'")';
+      hero.style.backgroundSize="cover";
+      hero.style.backgroundPosition="center";
+     }
+     if(target.getAttribute("src")!==src)target.setAttribute("src",src);
      const tag=target.parentElement&&target.parentElement.querySelector(".sample-tag");
      if(tag)tag.remove();
     });
