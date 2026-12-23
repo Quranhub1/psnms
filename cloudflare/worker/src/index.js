@@ -1,3 +1,24 @@
+
+
+async function sendAdmissionEmail(env, application) {
+  const endpoint = env.MAIL_API_URL || "https://spchs.ac.ug/api/admission-mail.php";
+  const token = env.MAIL_API_TOKEN;
+  if (!token || token.length < 32) throw new Error("MAIL_API_TOKEN secret is missing or invalid");
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify(application),
+    signal: AbortSignal.timeout(15000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.ok !== true) {
+    throw new Error("Mail endpoint HTTP " + response.status + ": " + cleanText(result.error || "Notification rejected", 300));
+  }
+  return result;
+}
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const CONTENT_TYPES = new Set(["slides", "partners", "news"]);
@@ -94,7 +115,7 @@ export default {
     try {
       const url = new URL(request.url);
       const path = url.pathname;
-      if (path.startsWith("/api/portal/")) return fail("The St. Prosper College student portal has been deactivated.", 410, headers);
+      if (path.startsWith("/api/portal/")) return fail("The Prosper SHS student portal has been deactivated.", 410, headers);
 
       if (path === "/api/health" && request.method === "GET") {
         return json({ ok: true, service: "prosper-shs-api", imageLimitBytes: MAX_IMAGE_BYTES }, 200, headers);
@@ -201,7 +222,14 @@ export default {
           env.DB.prepare("INSERT INTO admissions(id,full_name,email,phone,program,message,status) VALUES(?,?,?,?,?,?,?)").bind(id, name, email, phone, program, message, "pending"),
           env.DB.prepare("INSERT INTO admission_status_history(id,application_id,from_status,to_status,admin_note,changed_by) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(), id, "", "pending", "Application received", "system")
         ]);
-        return json({ ok: true, reference, message: "Application received and delivered to the St. Prosper College admissions queue." }, 201, headers);
+        let emailSent = false;
+        try {
+          await sendAdmissionEmail(env, { reference, name, email, phone, program, message });
+          emailSent = true;
+        } catch (emailError) {
+          console.error("Admission notification email failed", { reference, error: String(emailError?.message || emailError) });
+        }
+        return json({ ok: true, reference, emailSent, message: emailSent ? "Application received. A notification was sent to the school email." : "Application received and safely saved. Email notification is pending; the school can review it in the Admin Portal." }, 201, headers);
       }
 
       if (path === "/api/public/enquiries" && request.method === "POST") {
@@ -548,7 +576,7 @@ export default {
       }
       return fail("Not found.", 404, headers);
     } catch (error) {
-      console.error("St. Prosper College API error:", error?.stack || error);
+      console.error("Prosper SHS API error:", error?.stack || error);
       return fail("Internal server error. Check Worker logs.", 500, headers);
     }
   },
