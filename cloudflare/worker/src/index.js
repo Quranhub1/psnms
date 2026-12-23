@@ -3,7 +3,7 @@
 async function sendAdmissionEmail(env, application) {
   const endpoint = env.MAIL_API_URL || "https://spchs.ac.ug/api/admission-mail.php";
   const token = env.MAIL_API_TOKEN;
-  if (!token || token.length < 32) throw new Error("MAIL_API_TOKEN secret is missing or invalid");
+  if (!token || token.length < 48) throw new Error("MAIL_API_TOKEN secret is missing or invalid");
   const response = await fetch(endpoint, {
     method: "POST",
     headers: {
