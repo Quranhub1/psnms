@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Replace the placeholder below with the same random token stored as the
  * Cloudflare Worker secret MAIL_API_TOKEN. Never commit a real token.
  */
-const MAIL_API_TOKEN = 'REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_48_CHARACTERS';
+const MAIL_API_TOKEN = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 const SCHOOL_EMAIL = 'info@spchs.ac.ug';
 const SCHOOL_FROM = 'info@spchs.ac.ug';
 
