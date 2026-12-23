@@ -26,7 +26,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     respond(405, ['ok' => false, 'error' => 'Method not allowed']);
 }
 
-$authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+$authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
 if (!preg_match('/^Bearer\\s+(.+)$/i', $authorization, $matches)) {
     respond(401, ['ok' => false, 'error' => 'Unauthorized']);
 }
