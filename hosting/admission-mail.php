@@ -62,7 +62,7 @@ foreach ([$reference, $name, $email, $phone, $program, $message] as $field) {
 }
 
 $subject = 'New admission application - ' . $reference;
-$body = implode("\\r\\n", [
+$body = implode("\r\n", [
     'A new application has been submitted to St. Prosper College of Health Sciences.',
     '',
     'Reference: ' . $reference,
@@ -82,7 +82,7 @@ $headers = [
     'X-Mailer: PHP/' . PHP_VERSION
 ];
 
-$sent = @mail(SCHOOL_EMAIL, $subject, $body, implode("\\r\\n", $headers));
+$sent = @mail(SCHOOL_EMAIL, $subject, $body, implode("\r\n", $headers));
 if (!$sent) {
     error_log('Admission email could not be handed to the local mail transport. Reference: ' . $reference);
     respond(502, ['ok' => false, 'error' => 'The hosting mail transport did not accept the message']);
