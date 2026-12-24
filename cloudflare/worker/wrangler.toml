@@ -17,4 +17,4 @@ binding = "MEDIA"
 bucket_name = "prosper-shs-media"
 
 [vars]
-ALLOWED_ORIGINS = "https://quranhub1.github.io"
+ALLOWED_ORIGINS = "https://quranhub1.github.io,https://spchs.ac.ug"
